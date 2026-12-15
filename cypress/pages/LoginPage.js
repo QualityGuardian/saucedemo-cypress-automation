@@ -1,46 +1,22 @@
+class LoginPage {
+  usernameInput() {
+    return cy.get("#user-name");
+  }
+  passwordInput() {
+    return cy.get("#password");
+  }
+  loginButton() {
+    return cy.get("#login-button");
+  }
+  errorMessage() {
+    return cy.get(".error-message-container");
+  }
 
-
-
-class LoginPage{
-
-    // valid user
-    enterValidUsername(validUsername) {
-        cy.get('#user-name').clear().type(validUsername);
-    }
-
-    enterValidPassword(validPassword) {
-        cy.get('#password').clear().type(validPassword);
-    }
-
-    clickOnLoginButton() {
-        cy.get('#login-button').click();
-    }
-
-    // locked out user
-    enterLockedUsername(lockedUsername) {
-        cy.get('#user-name').clear().type('locked_out_user');
-    }
-
-    // problem user
-    enterProblemUsername(problemUsername) {
-        cy.get('#user-name').clear().type(problemUsername);
-    }
-
-    // performance glitch user - uloguje se ali sa delay-em
-    enterPerformanceGlitchusername(performanceUsername) {
-        cy.get('#user-name').clear().type(performanceUsername);
-    }
-
-    // error user, there is an error in app
-    enterErrorUsername(errroUsername) {
-        cy.get('#user-name').clear().type(errroUsername);
-    }
-
-    // visual problematic user
-    enterVisualProblemUsername(visualUsername) {
-        cy.get('#user-name').clear().type(visualUsername);
-    }
-
+  login(username, password) {
+    this.usernameInput().clear().type(username);
+    this.passwordInput().clear().type(password);
+    this.loginButton().click();
+  }
 }
 
 export const loginPage = new LoginPage();
