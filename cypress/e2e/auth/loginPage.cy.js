@@ -32,7 +32,17 @@ describe("Login page", () => {
     loginPage.login("problem_user", "secret_sauce");
 
     // Assertion problem with pictures
-    
+    // BAG jer slike nisu razlicite
+    inventoryPage.productImages().then( (images) => {
+      console.log(images);
+      const source = [...images].map( (image) => image.getAttribute("src"));
+      console.log(source);
+      const uniqueImages = new Set(source);
+      console.log(uniqueImages);
+      expect(uniqueImages.size).to.be.eql(source.length);
+
+    })
+
   });
 
   it("Login with performance problematic user", () => {
