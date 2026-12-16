@@ -1,65 +1,61 @@
 import { loginPage } from "../../pages/LoginPage";
+import { inventoryPage } from "../../pages/InventoryPage";
 
+describe("Login page", () => {
+  beforeEach("Open application", () => {
+    cy.visit("/");
+  });
 
-beforeEach('Open application', () => {
-    cy.visit('https://www.saucedemo.com/ ');
-})
+  it("Login with valid credentials", () => {
+    loginPage.login("standard_user", "secret_sauce");
 
-describe('Positive test cases - Login', () => {
+    // // Assertions
+    cy.url().should("include", "/inventory");
+    inventoryPage.title().should("contain.text", "Products");
+    inventoryPage.items().should("have.length", 6);
+  });
 
-    it('Login with valid credentials', () => {
-        loginPage.enterValidUsername('standard_user');
-        loginPage.enterValidPassword('secret_sauce');
-        loginPage.clickOnLoginButton();
+  it("Login as locked out user", () => {
+    loginPage.login("locked_out_user", "secret_sauce");
 
-        // Assertions
-        cy.url().should('include','/inventory');
-        cy.get('[data-test="title"]').should('contain.text', 'Products');
-        cy.get('.inventory_item').should('have.length', 6);
+    // Assertions for error message
+    loginPage
+      .errorMessage()
+      .should("be.visible")
+      .and(
+        "contain.text",
+        "Epic sadface: Sorry, this user has been locked out.",
+      );
+  });
 
-    });
+  it("Login with problematic username", () => {
+    loginPage.login("problem_user", "secret_sauce");
 
-    it('Login as locked out user', () => {
-        loginPage.enterLockedUsername('locked_out_user');
-        loginPage.enterValidPassword('secret_sauce');
-        loginPage.clickOnLoginButton();
-
-        // Assertions for error message
-        cy.get('.error-message-container').should('be.visible');
-        cy.get('.error-message-container').should('contain.text', 'Epic sadface: Sorry, this user has been locked out.');
-
-    })
-
-    it('Login with problematic username', () => {
-        loginPage.enterProblemUsername('problem_user');
-        loginPage.enterValidPassword('secret_sauce');
-        loginPage.clickOnLoginButton();
-
-        // Assertion problem with pictures
-
-    })
-
-    it('Login with performance problematic user', () => {
-        loginPage.enterPerformanceGlitchusername('performance_glitch_user');
-        loginPage.enterValidPassword('secret_sauce');
-        loginPage.clickOnLoginButton();
-
-        // Assertion for that delay
+    // Assertion problem with pictures
+    // BAG jer slike nisu razlicite
+    inventoryPage.productImages().then( (images) => {
+      console.log(images);
+      const source = [...images].map( (image) => image.getAttribute("src"));
+      console.log(source);
+      const uniqueImages = new Set(source);
+      console.log(uniqueImages);
+      expect(uniqueImages.size).to.be.eql(source.length);
 
     })
 
-    it('Login with error user', () => {
-        loginPage.enterErrorUsername('error_user');
-        loginPage.enterValidPassword('secret_sauce');
-        loginPage.clickOnLoginButton();
+  });
 
-    });
+  it("Login with performance problematic user", () => {
+    loginPage.login("performance_glitch_user", "secret_sauce");
 
-    it('Login with visual problematic user', () => {
-        loginPage.enterVisualProblemUsername('visual_user');
-        loginPage.enterValidPassword('secret_sauce');
-        loginPage.clickOnLoginButton();
+    // Assertion for that delay
+  });
 
-    })
+  it("Login with error user", () => {
+    loginPage.login("error_user", "secret_sauce");
+  });
 
+  it("Login with visual problematic user", () => {
+    loginPage.login("visual_user", "secret_sauce");
+  });
 });
